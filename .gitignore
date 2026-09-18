@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# MNIST is downloaded automatically by torchvision
+data/MNIST/

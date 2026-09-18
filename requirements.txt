@@ -1,0 +1,7 @@
+numpy>=1.26
+pillow
+matplotlib
+pytest
+# CPU build is enough:  pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.2
+torchvision>=0.17
