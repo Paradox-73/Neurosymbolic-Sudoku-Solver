@@ -45,5 +45,5 @@ A trained model is already at `models/digit_cnn.pt`.
 | `src/neurosudoku/neurosymbolic.py` | Core-guided repair search + baselines |
 | `scripts/` | train / demo / evaluate / lecture traces |
 | `results/summary.md` | Result tables (generated) |
-| `report/report.md` | Project report |
+| `report/report.tex` | Project report (LaTeX source; compiled PDF in `report/report.pdf`) |
 | `docs/project_outline.md` | One-page outline for the 21 Sept submission |
