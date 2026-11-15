@@ -4,3 +4,11 @@ __pycache__/
 .pytest_cache/
 # MNIST is downloaded automatically by torchvision
 data/MNIST/
+# LaTeX build artifacts (only .tex source and compiled .pdf are tracked)
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+texput.log
