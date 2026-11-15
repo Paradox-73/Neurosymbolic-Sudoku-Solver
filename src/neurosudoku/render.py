@@ -31,7 +31,15 @@ class DigitBank:
     @classmethod
     def mnist(cls, root="data", train=False):
         from torchvision.datasets import MNIST
-        ds = MNIST(root=root, train=train, download=True)
+        try:
+            ds = MNIST(root=root, train=train, download=True)
+        except Exception as exc:
+            raise RuntimeError(
+                f"Could not load MNIST from {root!r} (download={True}, train={train}). "
+                "The board renderer samples handwritten digits from the MNIST "
+                "test split; on first run it must download ~10 MB from the "
+                "official source. Check your network and retry, or pre-place "
+                f"the files under {root}/MNIST/raw/ and re-run. Original error: {exc}") from exc
         return cls(ds.data.numpy(), ds.targets.numpy())
 
     def sample(self, d, rng):

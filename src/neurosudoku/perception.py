@@ -15,7 +15,10 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-DEFAULT_PATH = os.path.join("models", "digit_cnn.pt")
+# Resolve against the repo root (parent of src/), not the caller's CWD,
+# so the pretrained model loads no matter where Python is launched from.
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+DEFAULT_PATH = os.path.join(_REPO_ROOT, "models", "digit_cnn.pt")
 
 
 class DigitCNN(nn.Module):
@@ -119,7 +122,13 @@ def fit_temperature(model, x, y):
 class CellReader:
     """Loads the trained CNN and turns cell images into class probabilities."""
 
-    def __init__(self, path=DEFAULT_PATH):
+    def __init__(self, path=None):
+        path = path or DEFAULT_PATH
+        if not os.path.exists(path):
+            raise FileNotFoundError(
+                f"CNN checkpoint not found: {path}\n"
+                "Train it with: python scripts/train_cnn.py\n"
+                "(or pass an explicit path to CellReader).")
         ckpt = torch.load(path, map_location="cpu", weights_only=True)
         self.model = DigitCNN()
         self.model.load_state_dict(ckpt["state_dict"])
