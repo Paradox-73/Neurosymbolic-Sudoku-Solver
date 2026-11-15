@@ -91,3 +91,46 @@ def to_dimacs(clauses, num_vars=NUM_VARS, comments=()):
     lines.append(f"p cnf {num_vars} {len(clauses)}")
     lines += [" ".join(map(str, cl)) + " 0" for cl in clauses]
     return "\n".join(lines) + "\n"
+
+
+def from_dimacs(text):
+    """Parse DIMACS CNF text back to ``(clauses, num_vars)``.
+
+    Inverse of :func:`to_dimacs`; lets an exported puzzle be loaded by the
+    from-scratch solvers (or checked by an external SAT tool) without
+    going through the Sudoku encoding.  Raises ValueError on a missing or
+    malformed ``p cnf`` header, an unterminated clause, or a literal
+    outside ``1..num_vars``.
+    """
+    num_vars = num_clauses = None
+    clauses, current = [], []
+    for lineno, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("c"):
+            continue
+        if line == "%":
+            break
+        if line.startswith("p"):
+            parts = line.split()
+            if len(parts) != 4 or parts[1] != "cnf":
+                raise ValueError(f"line {lineno}: expected 'p cnf <vars> <clauses>'")
+            num_vars, num_clauses = int(parts[2]), int(parts[3])
+            continue
+        if num_vars is None:
+            raise ValueError(f"line {lineno}: clause before 'p cnf' header")
+        for tok in line.split():
+            lit = int(tok)
+            if lit == 0:
+                clauses.append(current)
+                current = []
+            elif not 1 <= abs(lit) <= num_vars:
+                raise ValueError(f"line {lineno}: literal {lit} outside 1..{num_vars}")
+            else:
+                current.append(lit)
+    if num_vars is None:
+        raise ValueError("missing 'p cnf' header")
+    if current:
+        raise ValueError("unterminated clause (missing trailing 0)")
+    if num_clauses is not None and len(clauses) != num_clauses:
+        raise ValueError(f"header declares {num_clauses} clauses, found {len(clauses)}")
+    return clauses, num_vars

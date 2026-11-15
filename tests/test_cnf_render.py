@@ -55,6 +55,27 @@ def test_model_to_grid_and_dimacs():
     assert all(line.endswith(" 0") for line in lines[2:])
 
 
+def test_dimacs_roundtrip_and_sat():
+    from neurosudoku.cnf import from_dimacs
+    puzzle = parse(CLASSIC["clues17"])
+    clauses = puzzle_cnf(puzzle)
+    back, nv = from_dimacs(to_dimacs(clauses, comments=["roundtrip"]))
+    assert nv == 729 and back == clauses
+    assert CDCLSolver(nv, back).solve() is True
+
+
+@pytest.mark.parametrize("bad,msg", [
+    ("1 0", "header"),
+    ("p cnf 2 1\n1 2", "unterminated"),
+    ("p cnf 2 1\n3 0", "outside"),
+    ("p cnf 2 2\n1 0", "declares"),
+])
+def test_dimacs_malformed_input(bad, msg):
+    from neurosudoku.cnf import from_dimacs
+    with pytest.raises(ValueError, match=msg):
+        from_dimacs(bad)
+
+
 def test_parse_roundtrip_and_bad_input():
     assert to_string(parse(CLASSIC["inkala_2012"])) == CLASSIC["inkala_2012"]
     with pytest.raises(ValueError):
