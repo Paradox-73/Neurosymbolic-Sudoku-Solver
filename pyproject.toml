@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neurosymbolic-sudoku-solver"
+version = "0.1.0"
+description = "Neurosymbolic Sudoku Solver: a CNN reads handwritten Sudoku boards, a CNF encoding hands the puzzle to a from-scratch CDCL SAT solver, and UNSAT cores guide repair of misread digits."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "Kanav Bhardwaj" },
+  { name = "Aarpeet Chandrasekhar" },
+  { name = "Kaushalraj Puwar" },
+]
+dependencies = [
+  "numpy>=1.26,<3",
+  "pillow>=10",
+  "matplotlib>=3.8",
+  "torch>=2.2",
+  "torchvision>=0.17",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
