@@ -51,3 +51,43 @@ def test_greedy_drop_returns_a_grid():
     puzzle, _ = generate(random.Random(5))
     clue_cells = [i for i in range(81) if puzzle[i // 9][i % 9]]
     assert solve_greedy_drop(noisy_probs(puzzle, clue_cells[:2])).solution is not None
+
+def test_beam_clean_reading_needs_no_repair():
+    puzzle, solution = generate(random.Random(3))
+    res = NeuroSymbolicSolver(strategy="beam", check_ambiguity=False).solve(noisy_probs(puzzle, []))
+    assert res.status == "clean" and res.solution == solution and res.repairs == []
+
+
+def test_beam_repairs_misread_clues():
+    rng = random.Random(11)
+    fixed = 0
+    for t in range(8):
+        puzzle, solution = generate(rng)
+        clue_cells = [i for i in range(81) if puzzle[i // 9][i % 9]]
+        P = noisy_probs(puzzle, random.Random(t).sample(clue_cells, 2), seed=t)
+        fixed += NeuroSymbolicSolver(strategy="beam").solve(P).solution == solution
+    assert fixed >= 7
+
+
+def test_beam_respects_sat_call_budget():
+    puzzle, _ = generate(random.Random(7))
+    clue_cells = [i for i in range(81) if puzzle[i // 9][i % 9]]
+    P = noisy_probs(puzzle, clue_cells[:2])
+    res = NeuroSymbolicSolver(strategy="beam", max_sat_calls=1).solve(P)
+    assert res.status == "failed" and res.sat_calls <= 1
+
+
+def test_beam_reports_actual_repairs():
+    puzzle, solution = generate(random.Random(9))
+    clue_cells = [i for i in range(81) if puzzle[i // 9][i % 9]]
+    P = noisy_probs(puzzle, clue_cells[:1])
+    res = NeuroSymbolicSolver(strategy="beam").solve(P)
+    assert res.solution == solution
+    for r, c, cnn, new in res.repairs:
+        assert res.reading[r][c] == new and cnn != new
+
+
+def test_unknown_strategy_is_rejected():
+    import pytest
+    with pytest.raises(ValueError):
+        NeuroSymbolicSolver(strategy="bogus")

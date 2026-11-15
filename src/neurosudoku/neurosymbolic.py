@@ -80,7 +80,10 @@ class Result:
 
 class NeuroSymbolicSolver:
     def __init__(self, oracle=None, k=3, max_sat_calls=300, require_unique=True,
-                 ambiguity_penalty=4.0, check_ambiguity=True, ambiguity_margin=math.log(10)):
+                 ambiguity_penalty=4.0, check_ambiguity=True, ambiguity_margin=math.log(10),
+                 strategy="best-first", beam_width=16):
+        if strategy not in ("best-first", "beam"):
+            raise ValueError(f"unknown repair strategy: {strategy!r}")
         self.oracle = oracle or SudokuOracle()
         self.check_ambiguity = check_ambiguity
         self.ambiguity_margin = ambiguity_margin
@@ -88,9 +91,13 @@ class NeuroSymbolicSolver:
         self.max_sat_calls = max_sat_calls
         self.require_unique = require_unique
         self.ambiguity_penalty = ambiguity_penalty
+        self.strategy = strategy
+        self.beam_width = beam_width
 
     def solve(self, probs):
         cands = candidate_lists(probs, self.k)
+        if self.strategy == "beam":
+            return self._solve_beam(probs, cands)
         root = (0,) * 81
         calls = 0
         heap = [(0.0, 0, root)]
@@ -153,6 +160,82 @@ class NeuroSymbolicSolver:
             fallback.sat_calls = calls
             return fallback
         return Result("failed", sat_calls=calls, reading=argmax_grid(probs), log=log)
+
+    def _solve_beam(self, probs, cands):
+        """Beam-search repair (alternative to best-first):
+        readings are grouped by depth = number of changes from the CNN top-1
+        reading.  Every reading in the current beam is checked; UNSAT ones
+        expand along their UNSAT core, and only the ``beam_width`` cheapest
+        children survive to the next depth.  The returned reading is therefore
+        depth-minimal rather than globally cost-minimal -- usually far fewer
+        SAT calls than best-first when the CNN is mostly right, at the price
+        of possibly missing a cheaper reading that changes more cells."""
+        root = (0,) * 81
+        calls = 0
+        log = []
+        fallback = None
+        beam = [root]
+        seen = {root}
+
+        def clues_of(h):
+            return {CELLS[i]: cands[i][h[i]][0] for i in range(81) if cands[i][h[i]][0] != 0}
+
+        def cost_of(h):
+            return sum(cands[i][h[i]][1] for i in range(81))
+
+        while beam and calls < self.max_sat_calls:
+            children = []
+            for h in beam:
+                if calls >= self.max_sat_calls:
+                    break
+                clues = clues_of(h)
+                st, grid, core = self.oracle.solve(clues)
+                cost = cost_of(h)
+                calls += 1
+                if st is None:
+                    continue
+                if st is False:
+                    if len(log) < 50:
+                        log.append(f"cost {cost:.2f}: UNSAT, core = "
+                                   + ", ".join(f"r{r + 1}c{c + 1}="
+                                                 f"{clues[(r, c)]}" for r, c in core))
+                    cells = [9 * r + c for r, c in core]
+                else:
+                    unique = True
+                    if self.require_unique:
+                        calls += 1
+                        unique = self.oracle.is_unique(clues, grid)
+                    result = self._result(h, cands, grid, cost, calls, unique, log)
+                    if unique:
+                        log.append(f"cost {cost:.2f}: SAT, unique solution")
+                        result.status = "clean" if h == root else "repaired"
+                        if self.check_ambiguity:
+                            result.ambiguous, extra = self._ambiguous_cells(
+                                h, cands, clues)
+                            result.sat_calls += extra
+                        return result
+                    log.append(f"cost {cost:.2f}: SAT but several solutions")
+                    if fallback is None:
+                        fallback = result
+                    cells = [i for i in range(81)
+                             if any(pen <= self.ambiguity_penalty
+                                    for _, pen in cands[i][1:])]
+                for i in cells:
+                    for alt in range(len(cands[i])):
+                        if alt == h[i]:
+                            continue
+                        child = h[:i] + (alt,) + h[i + 1:]
+                        if child not in seen:
+                            seen.add(child)
+                            children.append((cost_of(child), child))
+            children.sort(key=lambda t: t[0])
+            beam = [h for _, h in children[: self.beam_width]]
+        if fallback is not None:
+            fallback.status = "fallback"
+            fallback.sat_calls = calls
+            return fallback
+        return Result("failed", sat_calls=calls,
+                      reading=argmax_grid(probs), log=log)
 
     def _ambiguous_cells(self, h, cands, clues):
         """Try each plausible alternative digit of each clue; report those that
