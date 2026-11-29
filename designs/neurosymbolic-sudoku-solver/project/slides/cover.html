@@ -1,0 +1,16 @@
+<section id="cover" data-transition="magic" style="background:#172018;color:#ece5cf;font-family:'Crimson Pro', Georgia, serif;padding:80px;display:flex;flex-direction:column;gap:28px">
+  <div style="display:flex;flex-direction:column;gap:28px">
+    <p style="font-size:32px;line-height:1.25;margin:0;color:#c7bfa4">Project presentation and results summary</p>
+    <h1 style="font-size:96px;line-height:0.98;font-weight:600;margin:0">Neurosymbolic Sudoku Solver</h1>
+    <p style="font-size:33px;line-height:1.24;color:#e6dec8;margin:0;max-width:1260px">This project reads a Sudoku board from an image, checks the reading against the rules, and repairs the board when the reading is inconsistent.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <img src="/_blob/41f3f388798c8e4d4a125cf688c1a518" alt="Solved Sudoku demo screenshot" style="width:1728px;height:350px;object-fit:cover;border-radius:22px">
+    <div style="display:flex;justify-content:space-between;gap:40px;align-items:flex-start">
+      <p style="font-size:28px;line-height:1.35;color:#d8d0b7;margin:0;max-width:1100px">Solved board from the demo trace. The CNN score supports the reading, and the solver verifies the final board.</p>
+      <p style="font-size:32px;line-height:1.25;margin:0;color:#c0903f;text-align:right">89.5 percent noisy board<br>43.0 percent reader alone</p>
+    </div>
+  </div>
+  <p style="position:absolute;right:96px;bottom:40px;font-size:20px;color:#aeb69f;margin:0">1 / 8</p>
+  <aside>Speaker note: The point is the division of labor. The CNN is fast and probabilistic. The SAT solver is exact and unforgiving. The repair step is the handshake between them: it uses the CNN’s probabilities, but it refuses to let a confident guess violate a rule.</aside>
+</section>
