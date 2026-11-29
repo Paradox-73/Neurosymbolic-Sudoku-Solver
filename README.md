@@ -120,7 +120,7 @@ Shortcuts: `make test | trace | demo | evaluate | train | clean`.
 |---|---|---|
 | Kanav Bhardwaj | IMT2023024 | Report (LaTeX), DIMACS parser, CNF/DIMACS tests |
 | Aarpeet Chandrasekhar | IMT2023011 | CI, dependency pinning, report build & gitignore hygiene |
-| Kaushalraj Puwar | IMT2023063 | Model-path fixes, Makefile + license, packaging (`pyproject.toml`), README |
+| Kaushalraj Puwar | IMT2023063 | Model-path fixes, beam-search repair strategy, Makefile + license, packaging (`pyproject.toml`), README |
 
 ## License
 
