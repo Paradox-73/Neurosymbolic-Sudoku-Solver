@@ -1,0 +1,53 @@
+{
+  "v": 4,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-29T05:27:27Z"
+  },
+  "lists": "css",
+  "title": "Neurosymbolic Sudoku Solver",
+  "order": [
+    "cover",
+    "problem-definition",
+    "approach",
+    "data-models",
+    "results",
+    "explainability",
+    "limitations",
+    "team"
+  ],
+  "cover": "cover",
+  "sections": {
+    "part-1": {
+      "description": "Problem: a noisy board can be misread even when the rules are exact.",
+      "start": "cover"
+    },
+    "part-2": {
+      "description": "Approach: a neural reader proposes candidates and a symbolic solver repairs them.",
+      "start": "approach"
+    },
+    "part-3": {
+      "description": "Data and models: MNIST gives the reader a ten-way view of each cell.",
+      "start": "data-models"
+    },
+    "part-4": {
+      "description": "Results and explainability: the loop turns most noisy crops into exact solutions.",
+      "start": "results"
+    },
+    "part-5": {
+      "description": "Advantages and limitations: what the system proves, and where it still breaks.",
+      "start": "limitations"
+    },
+    "part-6": {
+      "description": "Team and repository: names, roles, and the address for the code.",
+      "start": "team"
+    }
+  },
+  "faces": {
+    "crimson-pro": {
+      "family": "Crimson Pro",
+      "href": "https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap"
+    }
+  },
+  "designSystems": []
+}
