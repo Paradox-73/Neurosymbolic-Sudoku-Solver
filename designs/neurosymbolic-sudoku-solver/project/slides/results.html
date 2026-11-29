@@ -1,0 +1,17 @@
+<section id="results" data-transition="magic" style="background:#172018;color:#ece5cf;font-family:'Crimson Pro', Georgia, serif;padding:96px;display:flex;flex-direction:column;gap:48px">
+  <h2 style="font-size:64px;line-height:1.04;font-weight:600;margin:0">Results: Repair Performance by Noise Level</h2>
+  <div style="display:flex;gap:36px;align-items:stretch">
+    <div style="flex:1;background:#e8e0c8;color:#172018;border-radius:28px;padding:40px;display:flex;flex-direction:column;gap:20px;min-height:560px">
+      <p style="font-size:32px;line-height:1.25;margin:0">On clean boards, the CNN reads the whole board correctly 85.5 percent of the time. Core guided repair raises that to 99.5 percent.</p>
+      <p style="font-size:26px;line-height:1.34;margin:0;color:#3d4a3a">At Gaussian noise 0.40, the CNN alone scores 43.0 percent. No feedback scores 44.0 percent. Greedy repair scores 55.5 percent. The full repair loop scores 89.5 percent.</p>
+      <p style="font-size:26px;line-height:1.34;margin:0;color:#3d4a3a">The ablations are plain. Top two candidates give 83.0 percent at noise 0.40. Top three give 89.5 percent. Top five give 91.5 percent. Dropping the uniqueness check falls to 71.0 percent.</p>
+      <p style="font-size:26px;line-height:1.34;margin:0;color:#3d4a3a">CDCL is fast on this encoding: median 0.6 milliseconds and worst case 29 milliseconds across the benchmark.</p>
+    </div>
+    <div style="width:760px;display:flex;flex-direction:column;gap:20px">
+      <img src="/_blob/8be9376f02a526dd61523cfc109fb1e4" alt="Accuracy versus noise chart" style="width:760px;height:460px;object-fit:cover;border-radius:22px">
+      <p style="font-size:24px;line-height:1.35;color:#c7bfa4;margin:0">The repair curve pulls away from the reader as noise rises.</p>
+    </div>
+  </div>
+  <p style="position:absolute;right:96px;bottom:40px;font-size:20px;color:#aeb69f;margin:0">5 / 8</p>
+  <aside>Speaker note: The strongest result is not that noise hurts the CNN. Everyone expects that. The useful result is the gap after feedback: logic does not merely check the answer, it changes the search. The uniqueness check matters because a board with two valid completions is not a Sudoku answer, it is a coin flip.</aside>
+</section>
